@@ -239,16 +239,6 @@ async function speak(text: string) {
     window.speechSynthesis.speak(utterance);
   }
 }
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'ru-RU';
-  utterance.rate = 0.94;
-  utterance.pitch = 0.95;
-  utterance.volume = 1;
-  window.speechSynthesis.speak(utterance);
-}
-
 const buttonStyle: React.CSSProperties = {
   border: 'none',
   borderRadius: 14,
