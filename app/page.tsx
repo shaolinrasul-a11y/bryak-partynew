@@ -201,7 +201,44 @@ function shuffle<T,>(items: T[]): T[] {
   return result;
 }
 
-function speak(text: string) {
+let currentAudio: HTMLAudioElement | null = null;
+
+async function speak(text: string) {
+  if (typeof window === 'undefined') return;
+
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+
+  try {
+    const response = await fetch('/api/speak', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text }),
+    });
+
+    if (!response.ok) throw new Error('ElevenLabs error');
+
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+
+    currentAudio = new Audio(url);
+
+    currentAudio.onended = () => {
+      URL.revokeObjectURL(url);
+      currentAudio = null;
+    };
+
+    await currentAudio.play();
+  } catch (error) {
+    console.error('Ошибка голоса:', error);
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ru-RU';
+    window.speechSynthesis.speak(utterance);
+  }
+}
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
