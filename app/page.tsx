@@ -231,7 +231,7 @@ const panelStyle: React.CSSProperties = {
 };
 
 export default function Page() {
-  const [mode, setMode] = useState<'home' | 'host' | 'player'>('home');
+  const [mode, setMode] = useState<'home' | 'host' | 'player'>('host');
   const [roomCode, setRoomCode] = useState('');
   const [nickname, setNickname] = useState('');
   const [room, setRoom] = useState<Room | null>(null);
