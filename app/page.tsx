@@ -552,39 +552,53 @@ useEffect(() => {
   }
 
   async function gradeAnswer(correct: boolean) {
-    if (!room || !currentBuzz) return;
+  if (!room || !currentBuzz) return;
 
-    if (correct) {
-      const { error: scoreError } = await supabase
-        .from('players')
-        .update({
-          score: currentBuzz.score + 1,
-          buzzed_at: null,
-        })
-        .eq('id', currentBuzz.id);
+  if (correct) {
+    const { error: scoreError } = await supabase
+      .from('players')
+      .update({
+        score: currentBuzz.score + 1,
+        buzzed_at: null,
+      })
+      .eq('id', currentBuzz.id);
 
-      if (scoreError) {
-        setError(scoreError.message);
-        return;
-      }
-
-      setHostMessage(`${currentBuzz.nickname}, красавчик! Плюс одно очко!`);
-      setHostMood('happy');
-      speak(`Есть! ${currentBuzz.nickname}, красавчик! Плюс одно очко!`);
-    } else {
-      await supabase
-        .from('players')
-        .update({ buzzed_at: null })
-        .eq('id', currentBuzz.id);
-
-      setHostMessage(`${currentBuzz.nickname}, мимо! Кто следующий рискнёт?`);
-      setHostMood('tease');
-      speak(`${currentBuzz.nickname}, мимо! Ну ты даёшь. Следующий!`);
+    if (scoreError) {
+      setError(scoreError.message);
+      return;
     }
 
-    await loadPlayers(room.code);
+    const result = getRandomPhrase(correctPraises, lastCorrectPraiseIndex);
+    lastCorrectPraiseIndex = result.index;
+
+    const phrase = `${currentBuzz.nickname}, ${result.phrase}`;
+
+    setHostMessage(phrase);
+    setHostMood('happy');
+    speak(phrase);
+  } else {
+    const { error: missError } = await supabase
+      .from('players')
+      .update({ buzzed_at: null })
+      .eq('id', currentBuzz.id);
+
+    if (missError) {
+      setError(missError.message);
+      return;
+    }
+
+    const result = getRandomPhrase(wrongRoasts, lastWrongRoastIndex);
+    lastWrongRoastIndex = result.index;
+
+    const phrase = `${currentBuzz.nickname}, ${result.phrase}`;
+
+    setHostMessage(phrase);
+    setHostMood('tease');
+    speak(phrase);
   }
 
+  await loadPlayers(room.code);
+}
   async function revealAnswer() {
     if (!room) return;
     setShowAnswer(true);
