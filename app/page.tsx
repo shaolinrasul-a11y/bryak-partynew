@@ -252,14 +252,17 @@ export default function Page() {
 
   const currentBuzz = players.find((p) => p.buzzed_at !== null);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const code = params.get('room');
-    if (code) {
-      setRoomCode(code.toUpperCase());
-      setMode('player');
-    }
-  }, []);
+useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+  const code = params.get('room');
+
+  if (code) {
+    setRoomCode(code.toUpperCase());
+    setMode('player');
+  } else {
+    createRoom();
+  }
+}, []);
 
   useEffect(() => {
     if (!room?.code) return;
